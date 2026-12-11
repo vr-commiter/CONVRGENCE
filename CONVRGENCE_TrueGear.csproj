@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>CONVRGENCE_TrueGear</AssemblyName>
+    <Product>TrueGear mod for CONVRGENCE</Product>
+    <Version>1.0.27</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>CONVRGENCE_TrueGear</RootNamespace>
+    <!-- Extract under the game directory for automatic discovery, or supply
+         GameDirectory and TrueGearSdkPath as MSBuild properties or environment variables. -->
+    <GameDirectory Condition="'$(GameDirectory)' == ''">$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildProjectDirectory)', 'CONVRGENCE.exe'))</GameDirectory>
+    <TrueGearSdkPath Condition="'$(TrueGearSdkPath)' == '' and Exists('$(MSBuildProjectDirectory)\libs\TrueGearSDK.dll')">$(MSBuildProjectDirectory)\libs\TrueGearSDK.dll</TrueGearSdkPath>
+    <TrueGearSdkPath Condition="'$(TrueGearSdkPath)' == '' and '$(GameDirectory)' != ''">$(GameDirectory)\BepInEx\plugins\CONVRGENCE_TrueGear\TrueGearSDK.dll</TrueGearSdkPath>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <!-- Use the installed runtime and generated interop. Never copy these
+       dependencies into the plugins directory alongside this mod. -->
+  <ItemGroup>
+    <Reference Include="TrueGearSDK"><HintPath>$(TrueGearSdkPath)</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Core"><HintPath>$(GameDirectory)\BepInEx\core\BepInEx.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Unity.Common"><HintPath>$(GameDirectory)\BepInEx\core\BepInEx.Unity.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Unity.IL2CPP"><HintPath>$(GameDirectory)\BepInEx\core\BepInEx.Unity.IL2CPP.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(GameDirectory)\BepInEx\core\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Runtime"><HintPath>$(GameDirectory)\BepInEx\core\Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Common"><HintPath>$(GameDirectory)\BepInEx\core\Il2CppInterop.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="$(GameDirectory)\BepInEx\interop\*.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="CheckGameAssemblies" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(GameDirectory)' == ''" Text="Extract this project under your CONVRGENCE install, or set GameDirectory to your game directory." />
+    <Error Condition="!Exists('$(GameDirectory)\BepInEx\core\BepInEx.Unity.IL2CPP.dll')" Text="Install BepInEx 6 for Unity IL2CPP (Windows x64) in GameDirectory." />
+    <Error Condition="!Exists('$(TrueGearSdkPath)')" Text="Set TrueGearSdkPath to your TrueGearSDK.dll, or place the SDK DLL in libs next to this project." />
+    <Error Condition="!Exists('$(GameDirectory)\BepInEx\interop\Assembly-CSharp.dll')" Text="Set GameDirectory to the CONVRGENCE folder after BepInEx has generated its interop assemblies." />
+  </Target>
+</Project>
